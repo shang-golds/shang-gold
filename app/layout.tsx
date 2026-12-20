@@ -1,29 +1,20 @@
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-export const metadata = {
-  title: "Shang Gold",
-  description: "Gold-Linked Investment Dashboard",
+export const metadata: Metadata = {
+  title: "Shang Gold | Investor Portal",
+  description: "Shang Gold investor portfolio",
+  manifest: "/manifest.json",
+  icons: { apple: "/icons/icon-192.png" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Shang Gold" },
+  robots: { index: false, follow: false },
 };
+export const viewport: Viewport = { themeColor: "#0b0a09", viewportFit: "cover" };
 
-export default function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1"
-        />
-        <meta name="theme-color" content="#d4af37" />
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-      </head>
-      <body style={{ margin: 0, background: "#020617", color: "#fff" }}>
-        <main style={{ paddingBottom: "80px" }}>{children}</main>
-      </body>
+      <body style={{ margin: 0, background: "#0b0a09", color: "#f6f0e4" }}>{children}</body>
     </html>
   );
 }

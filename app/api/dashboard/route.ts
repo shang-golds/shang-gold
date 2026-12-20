@@ -1,11 +1,11 @@
+import { demoJson, investor as previewInvestor, isDemo, sampleBalance, sampleCookie, sampleSession } from "../preview";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+function getSupabase() {
+  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+}
 
 // ⚡ Gold price from XAUT (Tether Gold) — free
 async function fetchGoldPrice18K() {
@@ -37,6 +37,11 @@ async function fetchGoldPrice18K() {
 
 export async function GET() {
   const cookieStore = await cookies();
+  if (isDemo()) {
+    return cookieStore.get(sampleCookie)?.value === sampleSession
+      ? demoJson({ investor: previewInvestor, balance: sampleBalance })
+      : demoJson({ error: "Unauthorized" }, 401);
+  }
   const investorId = cookieStore.get("investor_id")?.value;
 
   if (!investorId) {
@@ -44,6 +49,7 @@ export async function GET() {
   }
 
   // 👤 Investor info
+  const supabase = getSupabase();
   const { data: investor, error: investorError } = await supabase
     .from("investors")
     .select("id, full_name, investor_number")
@@ -66,6 +72,7 @@ export async function GET() {
   if (balanceError || !balance) {
     return NextResponse.json({
       investor,
+      balance_available: false,
       balance: {
         deposit_grams: 0,
         profit_grams: 0,

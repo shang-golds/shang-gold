@@ -1,14 +1,24 @@
+import { demoJson, investor as previewInvestor, isDemo, sampleCookie, sampleSession } from "../preview";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+function getSupabase() {
+  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    if (isDemo()) {
+      if (String(body.investor_number) !== String(previewInvestor.investor_number) || body.pin !== "2468") {
+        return demoJson({ error: "Invalid investor number or PIN" }, 401);
+      }
+      const response = demoJson({ success: true, investor: previewInvestor });
+      response.cookies.set(sampleCookie, sampleSession, {
+        httpOnly: true, sameSite: "strict", secure: Boolean(process.env.VERCEL), path: "/", maxAge: 3600,
+      });
+      return response;
+    }
     const investor_number = body.investor_number;
     const pin = body.pin;
 
@@ -19,7 +29,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { data: investor, error } = await supabase
+    const { data: investor, error } = await getSupabase()
       .from("investors")
       .select("id, full_name, investor_number")
       .eq("investor_number", investor_number)
@@ -51,7 +61,7 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { error: "Invalid request body" },
       { status: 400 }
